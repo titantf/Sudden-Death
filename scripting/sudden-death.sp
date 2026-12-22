@@ -40,21 +40,21 @@ public void TF2_OnWaitingForPlayersEnd() {
 	g_bWaiting = false;
 }
 
-public Action Event_RoundStart(Handle hEvent, const char[] sEventName, bool bDontBroadcast) 
+public void Event_RoundStart(Handle hEvent, const char[] sEventName, bool bDontBroadcast) 
 {
 	if (!g_bWaiting)
 		CreateTimer(1.0, Timer_Explanation, TIMER_FLAG_NO_MAPCHANGE);
 }
 
-public Action Event_FlagCaptured(Handle hEvent, const char[] sEventName, bool bDontBroadcast) {
+public void Event_FlagCaptured(Handle hEvent, const char[] sEventName, bool bDontBroadcast) {
 	ServerCommand("sv_cheats 1; mp_forcewin %i; sv_cheats 0;", GetEventInt(hEvent, "capping_team"));
 }
 
-public Action Event_PointCaptured(Handle hEvent, const char[] sEventName, bool bDontBroadcast) {
+public void Event_PointCaptured(Handle hEvent, const char[] sEventName, bool bDontBroadcast) {
 	ServerCommand("sv_cheats 1; mp_forcewin %i; sv_cheats 0;", GetEventInt(hEvent, "team"));
 }
 
-public Action Event_PlayerSpawn(Handle hEvent, const char[] sEventName, bool bDontBroadcast)
+public void Event_PlayerSpawn(Handle hEvent, const char[] sEventName, bool bDontBroadcast)
 {
 	int iClient = GetClientOfUserId(GetEventInt(hEvent, "userid"));
 	
@@ -99,7 +99,7 @@ public Action Event_PlayerSpawn(Handle hEvent, const char[] sEventName, bool bDo
 	TF2_AddCondition(iClient, TFCond_SpeedBuffAlly, 5.0);
 }
 
-public Action Event_PlayerDeath(Handle hEvent, const char[] sEventName, bool bDontBroadcast)
+public void Event_PlayerDeath(Handle hEvent, const char[] sEventName, bool bDontBroadcast)
 {
 	int iClient = GetClientOfUserId(GetEventInt(hEvent, "userid"));
 	if (IsValidClient(iClient))
@@ -116,6 +116,8 @@ public Action Event_PlayerDeath(Handle hEvent, const char[] sEventName, bool bDo
 public Action Timer_Respawn(Handle hTimer, any iClient)
 {
 	TF2_RespawnPlayer(iClient);
+	
+	return Plugin_Stop;
 }
 
 public void SetupConVars()
@@ -141,6 +143,8 @@ public Action Timer_Explanation(Handle hTimer)
 	}
 	
 	CreateTimer(3.5, Timer_Explanation2, TIMER_FLAG_NO_MAPCHANGE);
+	
+	return Plugin_Stop;
 }
 
 public Action Timer_Explanation2(Handle hTimer)
@@ -155,6 +159,8 @@ public Action Timer_Explanation2(Handle hTimer)
 	}
 	
 	CreateTimer(4.5, Timer_Explanation4, TIMER_FLAG_NO_MAPCHANGE);
+	
+	return Plugin_Stop;
 }
 
 public Action Timer_Explanation4(Handle hTimer)
@@ -167,6 +173,8 @@ public Action Timer_Explanation4(Handle hTimer)
 			ShowSyncHudText(i, g_hHUD, "Good luck!");
 		}
 	}
+	
+	return Plugin_Stop;
 }
 
 stock int GetPlayersCount() 
